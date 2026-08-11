@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salon Studio</title>
+<meta name="description" content="A bright, customizable salon website — rename it, fill it with your own photos, and play your own music.">
+
+<!-- Set theme before first paint to avoid a flash of the wrong theme -->
+<script>
+(function () {
+  try {
+    var raw = localStorage.getItem('salon.theme');
+    var choice = 'system';
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.expires > Date.now()) choice = parsed.value;
+    }
+    var resolved = choice;
+    if (choice === 'system') {
+      resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', resolved);
+    document.documentElement.setAttribute('data-theme-choice', choice);
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+})();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Kalam:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="jhalar" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-brand">
+    <span class="nav-icon" aria-hidden="true">💈</span>
+    <span class="nav-salon-name" id="navSalonName">Sonu's Style Studio</span>
+  </div>
+  <button id="openSettings" class="icon-btn" aria-haspopup="dialog" aria-controls="settingsDrawer">
+    <span aria-hidden="true">⚙️</span> <span class="btn-label">Settings</span>
+  </button>
+</header>
+
+<main>
+
+  <section class="hero" id="hero">
+    <svg class="eye-motif eye-left" viewBox="0 0 100 60" aria-hidden="true"><path d="M2 30 C 25 -5, 75 -5, 98 30 C 75 65, 25 65, 2 30 Z" fill="var(--panel-cream)" stroke="var(--ink)" stroke-width="3"/><circle cx="50" cy="30" r="15" fill="var(--vermilion)"/><circle cx="50" cy="30" r="7" fill="var(--ink)"/><circle cx="45" cy="25" r="3" fill="var(--panel-cream)"/></svg>
+
+    <p class="eyebrow">✦ Aapka Swagat Hai ✦</p>
+    <h1 class="salon-title" id="heroSalonName">Sonu's Style Studio</h1>
+    <button id="renameBtn" class="pencil-btn" type="button">✏️ Rename your salon</button>
+    <p class="tagline">Style ki Sawari, Har Roz Naya Look</p>
+
+    <div class="hero-ctas">
+      <a href="#gallery" class="btn btn-primary">Photos Dekho 📸</a>
+      <button id="openMusicFromHero" class="btn btn-ghost" type="button">Gaana Bajao 🎵</button>
+    </div>
+
+    <svg class="eye-motif eye-right" viewBox="0 0 100 60" aria-hidden="true"><path d="M2 30 C 25 -5, 75 -5, 98 30 C 75 65, 25 65, 2 30 Z" fill="var(--panel-cream)" stroke="var(--ink)" stroke-width="3"/><circle cx="50" cy="30" r="15" fill="var(--magenta)"/><circle cx="50" cy="30" r="7" fill="var(--ink)"/><circle cx="55" cy="25" r="3" fill="var(--panel-cream)"/></svg>
+  </section>
+
+  <section class="gallery" id="gallery">
+    <div class="section-head">
+      <h2>Hamari Gallery <span aria-hidden="true">✂️</span></h2>
+      <div class="gallery-controls">
+        <label class="upload-btn">
+          <span aria-hidden="true">📷</span> Upload Photos
+          <input type="file" id="photoInput" accept="image/*" multiple hidden>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="carouselToggle" checked>
+          <span>Carousel mode</span>
+        </label>
+      </div>
+    </div>
+
+    <p id="galleryEmpty" class="gallery-empty">No photos yet — upload a few to decorate your salon wall! 🖼️</p>
+
+    <div id="carouselWrap" class="carousel-wrap" hidden>
+      <button class="carousel-nav prev" id="carPrev" type="button" aria-label="Previous photo">‹</button>
+      <div class="carousel-viewport">
+        <div class="carousel-track" id="carouselTrack"></div>
+      </div>
+      <button class="carousel-nav next" id="carNext" type="button" aria-label="Next photo">›</button>
+      <div class="carousel-dots" id="carouselDots"></div>
+    </div>
+
+    <div id="gridWrap" class="photo-grid" hidden></div>
+  </section>
+
+</main>
+
+<div class="jhalar footer-jhalar" aria-hidden="true"></div>
+<footer class="footer">
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Horn OK Please</span><span>•</span>
+      <span>Buri Nazar Wale Tera Muh Kala</span><span>•</span>
+      <span>Naya Look, Rozana</span><span>•</span>
+      <span>Horn OK Please</span><span>•</span>
+      <span>Buri Nazar Wale Tera Muh Kala</span><span>•</span>
+      <span>Naya Look, Rozana</span><span>•</span>
+    </div>
+  </div>
+  <p class="footer-credit">Made with ❤️ for <span id="footerSalonName">Sonu's Style Studio</span></p>
+</footer>
+
+<!-- Settings Drawer -->
+<div class="drawer-overlay" id="drawerOverlay" hidden></div>
+<aside class="drawer" id="settingsDrawer" role="dialog" aria-label="Settings" aria-hidden="true">
+  <button class="drawer-close" id="closeSettings" type="button" aria-label="Close settings">✕</button>
+  <h2>Settings <span aria-hidden="true">🛠️</span></h2>
+
+  <section class="drawer-section">
+    <h3>Salon name</h3>
+    <div class="field-row">
+      <input type="text" id="salonNameInput" maxlength="40" aria-label="Salon name">
+      <button id="saveSalonName" class="btn btn-small" type="button">Save</button>
+    </div>
+    <p class="hint">Saved on this device for 12 months.</p>
+  </section>
+
+  <section class="drawer-section">
+    <h3>Appearance</h3>
+    <div class="segmented" id="themeSwitch" role="group" aria-label="Theme">
+      <button data-theme-choice="system" type="button"><span aria-hidden="true">🖥️</span> System</button>
+      <button data-theme-choice="light" type="button"><span aria-hidden="true">☀️</span> Light</button>
+      <button data-theme-choice="dark" type="button"><span aria-hidden="true">🌙</span> Dark</button>
+    </div>
+  </section>
+
+  <section class="drawer-section">
+    <h3>Gallery</h3>
+    <label class="toggle">
+      <input type="checkbox" id="carouselToggleDrawer">
+      <span>Enable carousel</span>
+    </label>
+    <label class="upload-btn full">
+      <span aria-hidden="true">📷</span> Upload more photos
+      <input type="file" id="photoInputDrawer" accept="image/*" multiple hidden>
+    </label>
+    <p class="hint" id="photoCountHint">0 photos stored</p>
+    <button id="clearPhotos" class="btn btn-ghost btn-small" type="button">Clear all photos</button>
+  </section>
+
+  <section class="drawer-section">
+    <h3>Music</h3>
+    <div class="segmented wrap" id="musicCategorySwitch" role="group" aria-label="Music category">
+      <button data-cat="all" type="button">All</button>
+      <button data-cat="punjabi" type="button">Punjabi</button>
+      <button data-cat="bollywood" type="button">Bollywood</button>
+      <button data-cat="marwadi" type="button">Marwadi</button>
+      <button data-cat="bhajan" type="button">Bhajan</button>
+    </div>
+    <label class="upload-btn full" id="musicUploadLabel">
+      <span aria-hidden="true">🎵</span> Upload tracks to <span id="uploadCatLabel">Punjabi</span>
+      <input type="file" id="musicInput" accept="audio/*" multiple hidden>
+    </label>
+    <ul class="track-list" id="trackList"></ul>
+  </section>
+
+  <section class="drawer-section">
+    <button id="resetAll" class="btn btn-danger btn-small" type="button">Reset all saved data</button>
+  </section>
+</aside>
+
+<!-- Floating Music Player -->
+<div class="music-player collapsed" id="musicPlayer">
+  <button class="player-toggle" id="playerToggle" type="button" aria-label="Open music player" aria-expanded="false">
+    <span aria-hidden="true">📼</span>
+  </button>
+  <div class="player-body">
+    <div class="player-reel" id="playerReel" aria-hidden="true">📀</div>
+    <div class="player-info">
+      <p class="player-track" id="playerTrackName">No track selected</p>
+      <p class="player-cat" id="playerCatName">All</p>
+    </div>
+    <div class="player-controls">
+      <button id="playerPrev" type="button" aria-label="Previous track">⏮</button>
+      <button id="playerPlayPause" type="button" aria-label="Play">▶️</button>
+      <button id="playerNext" type="button" aria-label="Next track">⏭</button>
+    </div>
+  </div>
+  <audio id="audioEl" preload="none"></audio>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
